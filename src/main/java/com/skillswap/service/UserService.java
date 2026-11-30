@@ -24,10 +24,14 @@ public class UserService {
     private final AuthService authService;
 
     public List<UserResponse> list() {
-        return userRepository.findAll().stream().map(this::publicProfile).toList();
+        return userRepository.findAll().stream().map(this::profile).toList();
     }
 
     public UserResponse publicProfile(User user) {
+        return profile(user);
+    }
+
+    private UserResponse profile(User user) {
         var skills = userSkillRepository.findByUser(user);
         var offers = skills.stream().filter(s -> s.getType() == SkillType.OFFER)
                 .map(UserSkillResponse::from).toList();
@@ -36,7 +40,7 @@ public class UserService {
         var reviews = reviewRepository.findByReviewedUser(user);
         double average = reviews.isEmpty() ? 0.0 :
                 reviews.stream().mapToInt(r -> r.getRating()).average().orElse(0.0);
-        return new UserResponse(user.getId(), user.getUsername(), null, user.getFirstName(),
+        return new UserResponse(user.getId(), user.getUsername(), user.getEmail(), user.getFirstName(),
                 user.getLastName(), user.getBio(), user.getLocation(), user.getProfileImage(),
                 user.getCreatedAt(), offers, wants, average);
     }
