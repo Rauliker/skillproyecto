@@ -8,6 +8,7 @@ RUN mvn -B clean package -DskipTests
 
 FROM eclipse-temurin:21-jre
 WORKDIR /app
-COPY --from=build /app/target/*.jar app.jar
+COPY --from=build --chown=10001:10001 /app/target/*.jar app.jar
 EXPOSE 8080
+USER 10001
 ENTRYPOINT ["java", "-jar", "/app/app.jar"]
